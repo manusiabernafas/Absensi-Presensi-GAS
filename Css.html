@@ -1,0 +1,29 @@
+<style>
+  :root { --navy: #0b1b3f; --navy-2: #13275a; --lime: #c6f432; --ink: #0f172a; --mut: #64748b; --line: #e2e8f0; --bg: #f4f6fb; --card: #fff;
+    --green: #15803d; --green-c: #dcfce7; --amber: #b45309; --amber-c: #fef3c7; --red: #b91c1c; --red-c: #fee2e2; --blue: #1d4ed8; --blue-c: #dbeafe; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .ic { flex-shrink: 0; vertical-align: middle; }
+  .hidden { display: none !important; }
+  .mut { color: var(--mut); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 20px; border: 0; border-radius: 14px; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-lime { background: var(--lime); color: var(--navy); }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-ghost { background: transparent; color: var(--navy); border: 1.5px solid var(--line); }
+  .btn-block { width: 100%; }
+  .field { display: grid; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 13px; font-weight: 600; color: #334155; }
+  .field input, .field select, .field textarea { height: 50px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; background: #fff; font-size: 16px; }
+  .field textarea { height: auto; padding: 12px 14px; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--navy); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 99px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .c-green { background: var(--green-c); color: var(--green); } .c-amber { background: var(--amber-c); color: var(--amber); }
+  .c-red { background: var(--red-c); color: var(--red); } .c-blue { background: var(--blue-c); color: var(--blue); } .c-gray { background: #f1f5f9; color: #475569; }
+  .alert { padding: 12px 14px; border-radius: 12px; font-size: 14px; margin-bottom: 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .alert.err { background: var(--red-c); color: var(--red); } .alert.ok { background: var(--green-c); color: var(--green); }
+  .spin { width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: sp .7s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+</style>

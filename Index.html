@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <?!= include('Css') ?>
+  <style>
+    .app { max-width: 460px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+    .top { background: var(--navy); color: #fff; padding: 22px 22px 84px; border-radius: 0 0 28px 28px; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .brand i { width: 34px; height: 34px; border-radius: 10px; background: var(--lime); color: var(--navy); display: grid; place-items: center; }
+    .out { background: rgba(255,255,255,.1); border: 0; color: #fff; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; }
+    .clock { margin-top: 26px; font-size: 56px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .clock small { font-size: 22px; color: var(--lime); margin-left: 4px; }
+    .date { color: #b8c3dc; margin-top: 8px; font-size: 14.5px; }
+    .body { padding: 0 16px 28px; margin-top: -60px; flex: 1; }
+    .card { background: var(--card); border-radius: 22px; padding: 20px; box-shadow: 0 1px 2px rgba(15,23,42,.05); margin-bottom: 14px; }
+    .who { display: flex; gap: 12px; align-items: center; }
+    .av { width: 48px; height: 48px; border-radius: 16px; background: var(--navy); color: var(--lime); display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+    .who b { display: block; font-size: 16.5px; }
+    .who small { color: var(--mut); }
+    .today { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .slot { border: 1.5px dashed var(--line); border-radius: 16px; padding: 12px 14px; }
+    .slot.done { border-style: solid; border-color: transparent; background: #f8fafc; }
+    .slot small { color: var(--mut); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+    .slot b { display: block; font-size: 22px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .slot .chip { margin-top: 6px; }
+    .loc { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; background: #f8fafc; margin-bottom: 14px; }
+    .loc .dot { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+    .loc.ok .dot { background: var(--green-c); color: var(--green); } .loc.far .dot { background: var(--red-c); color: var(--red); } .loc.wait .dot { background: #e2e8f0; color: var(--mut); }
+    .loc b { display: block; font-size: 14.5px; } .loc small { color: var(--mut); font-size: 12.5px; }
+    .cam { position: relative; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; background: #0f172a; margin-bottom: 14px; }
+    .cam video, .cam img { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+    .cam img { transform: none; }
+    .cam .frame { position: absolute; inset: 14% 18% 22%; border: 2.5px solid rgba(198,244,50,.9); border-radius: 50% / 42%; pointer-events: none; }
+    .cam .hint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #fff; font-size: 13px; }
+    .cam .retake { position: absolute; top: 12px; right: 12px; height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: rgba(15,23,42,.65); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+    .cam .nocam { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #cbd5e1; padding: 24px; font-size: 14px; }
+    .actions { display: grid; gap: 10px; }
+    .links { display: flex; justify-content: center; gap: 18px; margin-top: 14px; font-size: 14px; }
+    .links a { color: var(--navy); font-weight: 600; text-decoration: none; cursor: pointer; }
+    .done-card { text-align: center; padding: 30px 22px; }
+    .done-ic { width: 76px; height: 76px; border-radius: 24px; background: var(--lime); color: var(--navy); display: inline-grid; place-items: center; }
+    .done-card h2 { margin: 18px 0 4px; font-size: 22px; }
+    .done-time { font-size: 44px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 10px 0; }
+    .hist { list-style: none; margin: 0; padding: 0; }
+    .hist li { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); gap: 8px; }
+    .hist li:last-child { border: 0; }
+    .hist b { display: block; font-size: 14.5px; }
+    .hist small { color: var(--mut); font-size: 12.5px; }
+    h3 { margin: 0 0 14px; font-size: 16px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+    .seg label { text-align: center; padding: 10px; border-radius: 9px; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--mut); }
+    .seg input { display: none; }
+    .seg input:checked + span { color: var(--navy); }
+    .seg label:has(input:checked) { background: #fff; color: var(--navy); }
+    .foot { text-align: center; font-size: 12px; color: #94a3b8; padding: 10px 0 18px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand"><i><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></i><span><?= instansi ?></span></div>
+      <button class="out hidden" id="btnOut" title="Keluar" onclick="keluar()"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></button>
+    </div>
+    <div class="clock" id="clock">--:--<small id="sec">--</small></div>
+    <div class="date" id="date">&nbsp;</div>
+  </header>
+
+  <main class="body">
+    <!-- Login -->
+    <section id="vLogin" class="card">
+      <h3>Masuk untuk presensi</h3>
+      <div id="loginErr" class="alert err hidden"></div>
+      <form onsubmit="doLogin(event)">
+        <div class="field"><label for="nip">NIP</label><input id="nip" inputmode="numeric" autocomplete="username" required></div>
+        <div class="field"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></div>
+        <button class="btn btn-navy btn-block" id="btnLogin">Masuk</button>
+      </form>
+    </section>
+
+    <!-- Utama -->
+    <section id="vMain" class="hidden">
+      <div class="card">
+        <div class="who"><div class="av" id="av"></div><div><b id="nama"></b><small id="jabatan"></small></div></div>
+        <div class="today">
+          <div class="slot" id="slotIn"><small><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 3 6 6-6 6"/><path d="M3 21v-6a6 6 0 0 1 6-6h12"/></svg>Masuk · <span id="jamIn"></span></small><b id="tIn">--:--</b><span id="sIn"></span></div>
+          <div class="slot" id="slotOut"><small><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>Pulang · <span id="jamOut"></span></small><b id="tOut">--:--</b><span id="sOut"></span></div>
+        </div>
+      </div>
+
+      <div class="card" id="cardAbsen">
+        <div id="absenErr" class="alert err hidden"></div>
+        <div class="loc wait" id="loc">
+          <div class="dot"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><b id="locT">Mencari lokasi...</b><small id="locS">Izinkan akses lokasi di browser</small></div>
+        </div>
+        <div class="cam" id="cam">
+          <video id="video" playsinline muted autoplay></video>
+          <img id="shot" class="hidden" alt="Selfie">
+          <div class="frame" id="frame"></div>
+          <div class="hint" id="hint">Posisikan wajah di dalam bingkai</div>
+          <button class="retake hidden" id="retake" onclick="ulangFoto()"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Ulangi</button>
+          <div class="nocam hidden" id="nocam"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-lime btn-block" id="btnAbsen" onclick="kirimAbsen()" disabled>
+            <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span id="btnAbsenT">Absen Masuk</span>
+          </button>
+        </div>
+        <div class="links"><a onclick="tampil('vIzin')">Ajukan izin / sakit</a><a onclick="bukaRiwayat()">Riwayat saya</a></div>
+      </div>
+
+      <div class="card hidden" id="cardInfo"><div class="alert ok" style="margin:0" id="infoT"></div>
+        <div class="links"><a onclick="bukaRiwayat()">Riwayat saya</a></div></div>
+    </section>
+
+    <!-- Selesai -->
+    <section id="vDone" class="card done-card hidden">
+      <div class="done-ic"><svg class="ic" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h2 id="dJudul">Absen masuk tercatat</h2>
+      <div class="done-time" id="dJam"></div>
+      <div id="dStatus"></div>
+      <p class="mut" id="dInfo"></p>
+      <button class="btn btn-navy btn-block" onclick="kembali()">Selesai</button>
+    </section>
+
+    <!-- Izin -->
+    <section id="vIzin" class="card hidden">
+      <h3>Pengajuan hari ini</h3>
+      <div id="izinErr" class="alert err hidden"></div>
+      <div class="seg"><label><input type="radio" name="jIzin" value="IZIN" checked><span>Izin</span></label><label><input type="radio" name="jIzin" value="SAKIT"><span>Sakit</span></label></div>
+      <div class="field"><label for="ket">Keterangan</label><textarea id="ket" rows="4" placeholder="Contoh: mengantar orang tua kontrol ke rumah sakit"></textarea></div>
+      <button class="btn btn-navy btn-block" id="btnIzin" onclick="kirimIzin()">Kirim pengajuan</button>
+      <div class="links"><a onclick="kembali()">Batal</a></div>
+    </section>
+
+    <!-- Riwayat -->
+    <section id="vRiwayat" class="card hidden">
+      <h3>Riwayat 31 hari</h3>
+      <ul class="hist" id="hist"></ul>
+      <div class="links"><a onclick="kembali()">Kembali</a></div>
+    </section>
+  </main>
+  <div class="foot">Presensi online · lokasi & foto hanya dipakai untuk absensi</div>
+</div>
+
+<script>
+  var S = { info: null, pos: null, foto: null, stream: null, offset: Number('<?= serverTime ?>') - Date.now() || 0, watch: null };
+  var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var $ = function (id) { return document.getElementById(id); };
+  function call(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (ok, no) { google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { no(new Error(e && e.message ? e.message.replace(/^Error: /, '') : String(e))); })[fn].apply(null, args); });
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function err(id, msg) { var el = $(id); el.textContent = msg || ''; el.classList.toggle('hidden', !msg); }
+  function busy(btn, on, label) { btn.disabled = on; if (on) { btn.dataset.html = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>' + (label || 'Memproses...'); } else if (btn.dataset.html) btn.innerHTML = btn.dataset.html; }
+  function tampil(v) { ['vLogin', 'vMain', 'vDone', 'vIzin', 'vRiwayat'].forEach(function (x) { $(x).classList.toggle('hidden', x !== v); }); }
+
+  // Jam disinkronkan dengan waktu server agar jam HP yang salah tidak menipu tampilan
+  function tick() {
+    var d = new Date(Date.now() + S.offset);
+    $('clock').firstChild.nodeValue = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    $('sec').textContent = ('0' + d.getSeconds()).slice(-2);
+    $('date').textContent = HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  setInterval(tick, 1000); tick();
+
+  function jarak(a, b, c, d) { var R = 6371000, r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2); return Math.round(2 * R * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y))); }
+
+  function doLogin(e) {
+    e.preventDefault(); err('loginErr');
+    var b = $('btnLogin'); busy(b, true);
+    call('login', $('nip').value, $('pin').value).then(function (info) {
+      store('presensi_nip', info.nip); store('presensi_token', info.token); $('pin').value = '';
+      mulai(info);
+    }).catch(function (e) { err('loginErr', e.message); }).then(function () { busy(b, false); });
+  }
+
+  function keluar() { store('presensi_token', null); stopKamera(); if (S.watch !== null) navigator.geolocation.clearWatch(S.watch); S.watch = null; $('btnOut').classList.add('hidden'); tampil('vLogin'); }
+
+  function mulai(info) {
+    S.info = info; S.offset = info.serverTime - Date.now();
+    $('btnOut').classList.remove('hidden');
+    $('av').textContent = info.nama.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+    $('nama').textContent = info.nama; $('jabatan').textContent = [info.jabatan, info.unit].filter(Boolean).join(' · ');
+    $('jamIn').textContent = info.jam.masuk; $('jamOut').textContent = info.jam.pulang;
+    var h = info.hariIni;
+    isiSlot('In', h.masuk); isiSlot('Out', h.pulang);
+    tampil('vMain');
+    var selesai = (h.masuk && h.pulang) || h.izin || !info.hariKerja;
+    $('cardAbsen').classList.toggle('hidden', !!selesai); $('cardInfo').classList.toggle('hidden', !selesai);
+    if (selesai) {
+      $('infoT').textContent = !info.hariKerja ? 'Hari ini bukan hari kerja. Selamat beristirahat.' : h.izin ? 'Pengajuan ' + h.izin.jenis.toLowerCase() + ' hari ini sudah tercatat.' : 'Presensi hari ini sudah lengkap. Terima kasih!';
+      stopKamera(); return;
+    }
+    $('btnAbsenT').textContent = h.masuk ? 'Absen Pulang' : 'Absen Masuk';
+    lacak(); kamera();
+  }
+
+  function isiSlot(k, r) {
+    $('slot' + k).classList.toggle('done', !!r);
+    $('t' + k).textContent = r ? r.waktu.slice(0, 5) : '--:--';
+    var c = !r ? '' : r.status === 'Terlambat' ? '<span class="chip c-amber">Telat ' + r.telat + ' mnt</span>' : r.status === 'Pulang cepat' ? '<span class="chip c-amber">Pulang cepat</span>' : '<span class="chip c-green">Tepat waktu</span>';
+    $('s' + k).innerHTML = c;
+  }
+
+  function lacak() {
+    if (!navigator.geolocation) { setLoc('far', 'GPS tidak didukung', 'Gunakan browser HP terbaru'); return; }
+    if (S.watch !== null) return;
+    S.watch = navigator.geolocation.watchPosition(function (p) {
+      S.pos = p.coords;
+      var k = S.info.kantor, d = jarak(p.coords.latitude, p.coords.longitude, k.lat, k.lng), ok = d <= k.radius;
+      setLoc(ok ? 'ok' : 'far', ok ? 'Di area kantor · ' + d + ' m' : 'Di luar area · ' + d + ' m', 'Radius ' + k.radius + ' m · akurasi ±' + Math.round(p.coords.accuracy) + ' m');
+      cekSiap();
+    }, function (e) {
+      setLoc('far', 'Lokasi tidak bisa dibaca', e.code === 1 ? 'Izinkan akses lokasi lalu muat ulang' : 'Aktifkan GPS / pindah ke area terbuka');
+    }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+  }
+  function setLoc(c, t, s) { $('loc').className = 'loc ' + c; $('locT').textContent = t; $('locS').textContent = s; }
+
+  function kamera() {
+    if (S.stream || S.foto) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { noCam('Kamera tidak didukung browser ini.'); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 } }, audio: false }).then(function (st) {
+      S.stream = st; $('video').srcObject = st; $('nocam').classList.add('hidden'); cekSiap();
+    }).catch(function () { noCam('Izinkan akses kamera untuk mengambil foto selfie.'); });
+  }
+  function noCam(m) { var n = $('nocam'); n.textContent = m; n.classList.remove('hidden'); if (!S.info.wajibSelfie) cekSiap(); }
+  function stopKamera() { if (S.stream) S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
+
+  function ambilFoto() {
+    var v = $('video'); if (!S.stream || !v.videoWidth) return null;
+    var W = 360, H = 480, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var vw = v.videoWidth, vh = v.videoHeight, r = Math.max(W / vw, H / vh), sw = W / r, sh = H / r;
+    var x = c.getContext('2d'); x.translate(W, 0); x.scale(-1, 1);   // cermin seperti preview
+    x.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, W, H);
+    var url = c.toDataURL('image/jpeg', 0.72);
+    $('shot').src = url; $('shot').classList.remove('hidden'); $('video').classList.add('hidden');
+    $('frame').classList.add('hidden'); $('hint').classList.add('hidden'); $('retake').classList.remove('hidden');
+    stopKamera();
+    return url.split(',')[1];
+  }
+  function ulangFoto() { S.foto = null; $('shot').classList.add('hidden'); $('video').classList.remove('hidden'); $('frame').classList.remove('hidden'); $('hint').classList.remove('hidden'); $('retake').classList.add('hidden'); kamera(); }
+
+  function cekSiap() { $('btnAbsen').disabled = !(S.pos && (S.stream || S.foto || !S.info.wajibSelfie)); }
+
+  // Pulang sebelum jadwal butuh tap kedua agar tidak terpencet tanpa sengaja
+  var konfirmasiPulang = false;
+  function menitSekarang() { var d = new Date(Date.now() + S.offset); return d.getHours() * 60 + d.getMinutes(); }
+  function kirimAbsen() {
+    err('absenErr');
+    var pulang = !!S.info.hariIni.masuk, jp = S.info.jam.pulang.split(':');
+    if (pulang && !konfirmasiPulang && menitSekarang() < (+jp[0]) * 60 + (+jp[1])) {
+      konfirmasiPulang = true;
+      err('absenErr', 'Belum waktunya pulang (jadwal ' + S.info.jam.pulang + '). Tekan sekali lagi jika memang pulang lebih awal.');
+      $('btnAbsenT').textContent = 'Ya, pulang sekarang';
+      return;
+    }
+    konfirmasiPulang = false;
+    if (!S.foto && S.stream) S.foto = ambilFoto();
+    var b = $('btnAbsen'); busy(b, true, 'Menyimpan presensi...');
+    call('absen', { token: S.info.token, jenis: S.info.hariIni.masuk ? 'PULANG' : 'MASUK', lat: S.pos.latitude, lng: S.pos.longitude, akurasi: S.pos.accuracy, foto: S.foto, perangkat: navigator.userAgent.slice(0, 120) })
+      .then(function (r) {
+        $('dJudul').textContent = r.jenis === 'MASUK' ? 'Absen masuk tercatat' : 'Absen pulang tercatat';
+        $('dJam').textContent = r.waktu.slice(0, 5);
+        $('dStatus').innerHTML = r.status === 'Terlambat' ? '<span class="chip c-amber">Terlambat ' + r.telat + ' menit</span>' : r.status === 'Pulang cepat' ? '<span class="chip c-amber">Pulang cepat</span>' : '<span class="chip c-green">Tepat waktu</span>';
+        $('dInfo').textContent = r.nama + ' · ' + r.jarak + ' m dari kantor';
+        S.foto = null; tampil('vDone');
+      }).catch(function (e) { err('absenErr', e.message); if (/Sesi berakhir/.test(e.message)) keluar(); })
+      .then(function () { busy(b, false); });
+  }
+
+  function kirimIzin() {
+    err('izinErr');
+    var b = $('btnIzin'); busy(b, true);
+    var j = document.querySelector('input[name=jIzin]:checked').value;
+    call('ajukanIzin', { token: S.info.token, jenis: j, ket: $('ket').value, perangkat: navigator.userAgent.slice(0, 120) })
+      .then(function () { $('ket').value = ''; return kembali(); })
+      .catch(function (e) { err('izinErr', e.message); }).then(function () { busy(b, false); });
+  }
+
+  function bukaRiwayat() {
+    tampil('vRiwayat'); $('hist').innerHTML = '<li><span class="mut">Memuat...</span></li>';
+    call('riwayatSaya', S.info.token).then(function (rows) {
+      $('hist').innerHTML = rows.length ? rows.map(function (r) {
+        var d = new Date(r.tanggal + 'T12:00:00');
+        var kanan = r.izin || r.sakit ? '<span class="chip c-blue">' + (r.izin ? 'Izin' : 'Sakit') + '</span>' :
+          (r.masuk && r.masuk.status === 'Terlambat' ? '<span class="chip c-amber">Telat ' + r.masuk.telat + ' mnt</span>' : '<span class="chip c-green">Hadir</span>');
+        return '<li><div><b>' + HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()].slice(0, 3) + '</b><small>' +
+          (r.masuk ? 'Masuk ' + r.masuk.waktu.slice(0, 5) : (r.izin || r.sakit || {}).ket || '') + (r.pulang ? ' · Pulang ' + r.pulang.waktu.slice(0, 5) : r.masuk ? ' · belum pulang' : '') + '</small></div>' + kanan + '</li>';
+      }).join('') : '<li><span class="mut">Belum ada riwayat.</span></li>';
+    }).catch(function (e) { $('hist').innerHTML = '<li class="mut">' + e.message + '</li>'; });
+  }
+
+  function kembali() {
+    return call('cekSesi', S.info.token).then(mulai).catch(function () { keluar(); });
+  }
+
+  // Buka ulang tanpa login jika token masih berlaku
+  (function () {
+    var nip = store('presensi_nip'); if (nip) $('nip').value = nip;
+    var t = store('presensi_token');
+    if (t) call('cekSesi', t).then(mulai).catch(function () { store('presensi_token', null); });
+  })();
+</script>
+</body>
+</html>
